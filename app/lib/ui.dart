@@ -23,6 +23,7 @@ ThemeData look(Map t, Brightness b) {
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: shape, minimumSize: const Size(48, 48), textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: shape, minimumSize: const Size(48, 48), foregroundColor: ink, side: BorderSide(color: line), textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15))),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: shape, minimumSize: const Size(48, 48), foregroundColor: soft, textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15))),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: soft, linearTrackColor: line),
     inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: paper, border: OutlineInputBorder(borderRadius: BorderRadius.circular(r), borderSide: BorderSide(color: line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(r), borderSide: BorderSide(color: line))),
     dialogTheme: DialogThemeData(backgroundColor: paper, shape: shape), bottomSheetTheme: BottomSheetThemeData(backgroundColor: paper, showDragHandle: true));
 }
