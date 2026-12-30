@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port 5187 --strictPort",
     "build": "tsc -p . && vite build",
-    "check": "tsc -p ."
+    "check": "tsc -p .",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
