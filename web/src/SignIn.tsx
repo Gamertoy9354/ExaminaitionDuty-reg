@@ -1,3 +1,4 @@
+import '@fontsource-variable/anek-latin/wdth.css';
 import { useEffect, useState } from 'react';
 import { callApi, sb } from './lib/backend.ts';
 import { Btn, Field } from './lib/ui.tsx';

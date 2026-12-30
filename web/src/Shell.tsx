@@ -80,7 +80,7 @@ const DemoBar = () => {
 export const Shell = () => {
   useTheme();
   const app = useApp(), { data, me, be, leave, busy } = app, pages = usePages(), [open, setOpen] = useState(false), loc = useLocation();
-  useEffect(() => { setOpen(false); document.querySelector('.main')?.scrollTo(0, 0); }, [loc.pathname]);
+  useEffect(() => { setOpen(false); document.querySelector('main.main')?.scrollTo(0, 0); }, [loc.pathname]);
   const g = data.settings.general, home = me.person_id && !app.can('duties.view') ? '/home' : pages.find((p: any) => !p.hidden)?.path ?? '/home', top = data.settings.theme.nav === 'top';
   const pending = app.can('requests|leave.decide') ? data.swaps.filter((s) => s.status === 'accepted').length + data.absences.filter((a) => a.status === 'requested').length : 0;
   return (
