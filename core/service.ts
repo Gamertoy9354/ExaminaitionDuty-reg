@@ -411,7 +411,7 @@ const A: Record<string, Handler> = {
     for (const p of c.d.people) {
       if (p.id === me || !p.active) continue;
       const give = levelRank(c.en.check(p.id, x).level) < 3;
-      const trade = c.en.dutiesOf(p.id).filter((y) => y.exam_id === x.exam_id && c.live(y) && FIRM.includes(y.status) && !y.attendance && minutesUntil(c.now, c.sess(y).date, c.sess(y).start_time) > 0
+      const trade = c.en.dutiesOf(p.id).filter((y) => y.exam_id === x.exam_id && y.session_id !== x.session_id && c.live(y) && FIRM.includes(y.status) && !y.attendance && minutesUntil(c.now, c.sess(y).date, c.sess(y).start_time) > 0
         && levelRank(c.en.check(p.id, x, new Set([y.id])).level) < 3 && levelRank(c.en.check(me, y, new Set([x.id])).level) < 3)
         .map((y) => ({ duty_id: y.id, ...c.vars(y) }));
       if (give || trade.length) out.push({ person_id: p.id, name: p.name, department: c.en.dept.get(p.department_id ?? '')?.name ?? '', give, trade });
