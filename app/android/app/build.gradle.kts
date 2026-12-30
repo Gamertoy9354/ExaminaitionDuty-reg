@@ -11,7 +11,7 @@ val keys = Properties().apply { val f = rootProject.file("key.properties"); if (
 
 android {
     namespace = "com.examduty.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
