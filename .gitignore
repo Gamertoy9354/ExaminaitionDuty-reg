@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+SETUP-CODE.txt
+*.jks
+*.keystore
+key.properties
+google-services.json
+*service-account*.json
+.DS_Store
+.vercel
+app/build/
+app/.dart_tool/
+signing/
+.claude/settings.local.json

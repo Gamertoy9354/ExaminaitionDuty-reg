@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam duty manager plan</title>
+<meta name="claude:search" content="Project plan for a college exam duty (invigilation) manager: a web admin panel and an Android faculty app. Opens with a working drag-and-drop duty board whose rules can be switched live, then covers research, 47 editable rules, fair auto-assignment, exam-day handling, 16 worked scenarios, roles, technology, build phases and open decisions. Blue ballpoint and red pen look.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1230);--ink:light-dark(#12183a,#eceffd);--soft:light-dark(#4c5478,#b3bbe0);--blue:light-dark(#1f3fc4,#2a47c9);--link:light-dark(#1f3fc4,#9db0ff);--on:#ffffff;--red:light-dark(#c8102e,#ff7a88);--pale:light-dark(#e9edff,#182052);--rule:light-dark(#c5cdf3,#36407e);--mark:light-dark(#ffe95c,#6b5b00);--card:light-dark(#ffffff,#121944)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Anek Latin",system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(32px,4.5vw,68px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;margin:0 auto .5em;font-weight:750;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-stretch:85%}
+h2{font-size:clamp(27px,3.4vw,38px);font-stretch:85%}
+h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em}section>p,header>p{max-width:1240px}section>p>span,header>p>span{display:block;max-width:70ch}
+a{color:var(--link)}
+.blue{background:var(--blue);color:var(--on)}.blue a{color:var(--on)}
+.pale{background:var(--pale)}
+.scroll{overflow-x:auto}
+nav{display:flex;gap:4px;background:var(--bg);border-bottom:2px solid var(--ink);padding:0 max(5vw,16px)}
+nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+button,select,input{font:600 16px/1.2 "Anek Latin",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:6px;min-height:44px;padding:8px 12px}
+button{cursor:pointer}button:hover{background:var(--pale)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* board */
+.app{background:var(--card);color:var(--ink);border-radius:10px;padding:clamp(12px,2vw,22px);margin-top:22px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar .grow{flex:1 1 220px;font-size:15px;color:var(--soft)}
+.bar [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+.pool{display:grid;gap:6px;align-content:start}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;width:100%;padding:7px 11px;font-weight:400;cursor:grab;line-height:1.3}
+.p b{font-weight:700}.p small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.p.warn{background:repeating-linear-gradient(135deg,transparent 0 9px,light-dark(#fff3a3,#453c08) 9px 18px)}
+.p.block{border-style:dashed;border-color:var(--rule);color:var(--soft)}
+.p[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px;background:var(--pale)}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.b{border:2px solid var(--ink);border-radius:4px;padding:10px;min-height:138px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;background:var(--card)}
+.b strong{font-size:19px;line-height:1.1}.b small{font-size:14px;color:var(--soft);line-height:1.3}
+.b .who{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--blue);color:var(--on);border-radius:4px;padding:2px 2px 2px 9px;font-weight:650}
+.b .who button{border:0;background:none;color:inherit;min-width:40px;padding:0;font-size:20px}
+.b .none{margin-top:auto;border:1.5px dashed var(--rule);border-radius:4px;padding:9px;font-size:15px;color:var(--soft)}
+.b.bad{border-color:var(--red)}.b.bad em,.b.wn em{font-style:normal;font-size:14px;line-height:1.3}.b.bad em{color:var(--red)}
+.b.can{background:var(--pale)}.b.no{opacity:.5}
+#say{min-height:2.9em;margin:14px 0 0;font-weight:600;border-left:0;padding:8px 12px;background:var(--pale);border-radius:6px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:2px solid var(--ink)}
+.rules label{font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;gap:5px}.rules select{width:100%}
+.note{font-size:14px;margin-top:12px;opacity:.9}
+@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}.cols{gap:12px}.right{display:contents}.blocks{order:1}#say{order:2;margin:0}.pool{order:3}.rules{order:4}.blocks{gap:8px}.pool{grid-auto-rows:max-content;max-height:360px;overflow-y:auto;padding:4px}}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);line-height:1.4}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:650}
+.lv{display:inline-block;font-size:14px;font-weight:650;border-radius:4px;padding:1px 7px;border:1.5px solid currentColor;white-space:nowrap}
+.lv.Block{color:var(--red)}.lv.Approval,.lv.Warn{background:var(--mark);color:var(--ink);border-color:var(--mark)}.lv.Prefer{color:var(--link)}.lv.Off,.lv.Setting{color:var(--soft)}
+.grp h3{margin:34px 0 4px}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 24px;counter-reset:s}
+.steps li{counter-increment:s;border-top:4px solid currentColor;padding-top:10px}
+.steps li::before{content:counter(s);font-weight:800;font-size:30px;line-height:1;display:block;margin-bottom:6px;font-stretch:80%}
+.steps b{display:block;font-size:19px;line-height:1.2;margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:34px 48px}
+.two ul,.plain{padding-left:1.1em;margin:0}.two li,.plain li{margin-bottom:.45em}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:6px 14px;align-items:center;margin:0 auto}
+.hb i{display:block;height:26px;background:var(--blue);border-radius:0 4px 4px 0}
+.hb .r{background:var(--red)}.hb b{font-variant-numeric:tabular-nums}
+.sc{border-top:2px solid var(--ink);padding:18px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px 40px}
+.sc h3{margin:0 0 6px}.sc p{margin:0}.sc ol{margin:0;padding-left:1.2em}.sc li{margin-bottom:.3em}
+.sc small{display:block;margin-top:8px;font-size:15px;color:var(--soft)}
+@media(max-width:700px){.sc{grid-template-columns:minmax(0,1fr)}}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;margin:0 auto}
+.tl b{font-size:20px;font-variant-numeric:tabular-nums;padding:9px 0}.tl span{padding:10px 0 10px 20px;border-left:4px solid var(--on)}
+.phone{border:9px solid var(--ink);border-radius:34px;max-width:330px;width:100%;margin:0 auto;align-self:start;padding:22px 16px;background:var(--card);line-height:1.35;font-size:15px}
+.phone h3{font-size:24px;margin-bottom:10px}.phone .next{background:var(--blue);color:var(--on);border-radius:8px;padding:14px;margin-bottom:12px}
+.phone .next b{font-size:22px;display:block;line-height:1.15}.phone .row{display:flex;gap:8px;margin-top:12px}.phone .row span{flex:1;text-align:center;border:1.5px solid var(--on);border-radius:6px;padding:9px 4px;font-weight:650}
+.phone .row span:first-child{background:var(--on);color:#1f3fc4}
+.phone p{margin:0;padding:10px 0;border-top:1px solid var(--rule)}
+.big{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600}
+.q li{margin-bottom:.9em}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:400;color:var(--soft)}.stack td:empty{display:none}.hb{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="blue">
+<h1>Exam duty manager: what we will build</h1>
+<p><span>The admin sees who is free, who is not, and why. They drag people onto blocks or press Auto-fill, and every rule behind those answers can be changed from the admin panel. Try it below: tap or drag a person onto a block, then change a rule and watch the board react.</span></p>
+<div class="app" id="board">
+  <div class="bar">
+    <button id="sM">Morning, 10:30</button><button id="sA">Afternoon, 2:30</button>
+    <span class="grow" id="count"></span>
+    <button id="auto">Auto-fill</button><button id="undo">Undo</button><button id="reset">Reset</button>
+  </div>
+  <div class="cols"><div class="pool" id="pool"></div><div class="right"><div class="blocks" id="blocks"></div><p id="say" role="status"></p><div class="rules" id="rules"></div></div></div>
+</div>
+<p class="note">Small working model with made-up people and subjects. The real product uses the full rule list further down and a proper optimiser for Auto-fill.</p>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#flow">Flow</a><a href="#research">Research</a><a href="#availability">Availability</a><a href="#rules-list">Rules</a><a href="#autofill">Auto-fill</a><a href="#examday">Exam day</a><a href="#scenarios">Scenarios</a><a href="#people">Roles</a><a href="#app">Faculty app</a><a href="#tech">Technology</a><a href="#build">Build order</a><a href="#decide">Your decisions</a></nav>
+
+<section id="flow">
+<h2>One exam, from timetable to payment sheet</h2>
+<ol class="steps">
+<li><b>Set up once</b>Import faculty, departments, rooms and the weekly class timetable from Excel. Pick a starting rule set.</li>
+<li><b>Create the exam</b>Add dates, sessions, subjects and student counts. The app works out how many blocks and people each session needs.</li>
+<li><b>See availability</b>Everyone is checked against leave, classes, outside duties and rules, for every session.</li>
+<li><b>Assign</b>Auto-fill a fair draft, then drag to adjust. Each move is checked at once.</li>
+<li><b>Publish</b>Faculty get the duty on their phone, confirm it, or ask for a swap.</li>
+<li><b>Run exam day</b>Live attendance, late alerts, instant replacements, and a block draw where needed.</li>
+<li><b>Close</b>Duty orders, attendance, fairness and payment reports. Balances carry to the next exam.</li>
+</ol>
+</section>
+
+<section id="research" class="pale">
+<h2>Colleges disagree on the basics, so no rule can be fixed in code</h2>
+<p><span>I read the published exam rules of five institutions and two documents that apply to GTU colleges. On some points they are direct opposites.</span></p>
+<table class="stack"><thead><tr><th>Institution</th><th>Staff per room</th><th>Own-subject teacher</th><th>Standby and squads</th><th>Changing a duty</th></tr></thead><tbody id="rb"></tbody></table>
+<h3 style="margin-top:38px">What the GTU documents add</h3>
+<div class="two">
+<ul>
+<li><b>Blocks may be drawn at random.</b> A 2019 GTU Zone 5 (Surat) order tells the college to give the observer its junior supervisor list and block list, and the observer assigns blocks randomly. So the app needs two modes: rooms named in advance, and rooms drawn on exam day.</li>
+<li><b>GTU borrows your faculty.</b> The same order calls named faculty away as observers, squad members or dispatch staff, and wants two days' notice of any replacement. The app must treat these as outside duties that make a person unavailable.</li>
+</ul>
+<ul>
+<li><b>Reporting times differ by role.</b> V.V.P. Engineering College, Rajkot, has block supervisors report 45 minutes before a GTU exam and senior supervisors one hour before.</li>
+<li><b>Vacation does not mean free of duty.</b> The same rule book expects staff to do exam duty in vacation, so vacation should warn, not block.</li>
+</ul>
+</div>
+<h3 style="margin-top:34px">What already exists</h3>
+<p><span>MasterSoft's college ERP lists exam duty allocation as one of its modules. A November 2026 paper, ExamPlanner, uses the same kind of optimiser I am proposing, but describes fixed rules: at most four shifts each, and no one supervises their own department. I found no product description that lets a college edit the rules themselves. That is the gap to aim for.</span></p>
+<p><span><b>What I could not find:</b> RNGPIT's own exam cell rules, and GTU's current block size and payment rates. Defaults below marked “confirm” need your exam cell's answer.</span></p>
+</section>
+
+<section id="availability">
+<h2>“Not available” always comes with a reason</h2>
+<p><span>The admin never sees a plain grey name. Each person has one of these states for each session, and each state has a different way forward.</span></p>
+<table class="stack"><thead><tr><th>State</th><th>Example</th><th>What the admin can do</th></tr></thead><tbody id="av"></tbody></table>
+<p style="margin-top:22px"><span><b>Classes depend on the exam.</b> Each exam has a class setting: all classes suspended, suspended only for certain semesters, or running as normal. In a mid-sem for semester 5, a teacher with a semester 3 lecture is still busy. In a full GTU exam week, the same teacher is free.</span></p>
+</section>
+
+<section id="rules-list" class="pale">
+<h2>47 rules, each one editable</h2>
+<p><span>Every rule has the same controls, so once you learn one you know them all.</span></p>
+<div class="two">
+<ul>
+<li><b>Strength:</b> Block (refused), Approval (needs a reason or a sign-off), Warn, Prefer (Auto-fill tries, with a weight of 1 to 10), or Off.</li>
+<li><b>Value:</b> the number, time or list, such as “2 duties a day”.</li>
+<li><b>Applies to:</b> the whole college, one exam type, department, designation, role or a single person. The most specific one wins.</li>
+</ul>
+<ul>
+<li><b>Dates:</b> when it starts and ends.</li>
+<li><b>Test before saving:</b> shows the effect first, such as “6 more people needed on 12 March; 3 existing duties would break”.</li>
+<li><b>History:</b> who changed what and when, with one-click restore. A published roster keeps the rules it was made with.</li>
+</ul>
+</div>
+<div class="bar" style="margin-top:26px"><label for="find" style="font-weight:650">Find a rule</label><input id="find" type="search" placeholder="swap, leave, reliever" style="flex:1 1 220px;max-width:420px"><span id="found" role="status"></span></div>
+<div id="cat"></div>
+<h3 style="margin-top:40px">Rules you write yourself</h3>
+<p><span>For anything not in the list, the admin builds a sentence from drop-downs. No code is involved.</span></p>
+<div class="two">
+<ul>
+<li><b>If</b> designation is Professor <b>and</b> exam type is Mid-sem, <b>then</b> prefer not, weight 6.</li>
+<li><b>If</b> person has “PhD coursework” tag <b>and</b> day is Saturday, <b>then</b> block.</li>
+</ul>
+<ul>
+<li><b>If</b> department is Civil, <b>then</b> at most 4 people per session.</li>
+<li><b>If</b> years of service is under 1, <b>then</b> pair with someone who has done 5 or more duties.</li>
+</ul>
+</div>
+<p style="margin-top:22px"><span><b>Three things stay locked, on purpose:</b> login security, the change history, and the wall between one college's data and another's. If an admin could switch those off, nobody could trust the rest. A rule that needs information the app has never stored would still need development work.</span></p>
+</section>
+
+<section id="autofill">
+<h2>Auto-fill aims for fair shares, not equal counts</h2>
+<p><span>Take a five-day exam with two sessions a day and 14 blocks each. That is 140 block duties. Add two relievers and one standby per session, and the total is 170. The college has 60 faculty and has set shares by designation: Professor half, Associate Professor three quarters, Assistant Professor full.</span></p>
+<div class="hb" id="fair" role="img" aria-label="Fair target duties per person: Professor 1.6, Associate Professor 2.4, Assistant Professor 3.2"></div>
+<p style="margin-top:18px"><span>Fair target per person. Auto-fill keeps everyone within about one duty of their target, and whoever ends above it starts the next exam with credit. Points can be weighted too: a Saturday afternoon might count 1.5, an unused standby 0.5.</span></p>
+<div class="two" style="margin-top:30px">
+<div><h3>How it decides</h3><ol class="plain">
+<li>Remove every choice that a Block rule forbids.</li>
+<li>Fill every required place, keeping what the admin has pinned by hand.</li>
+<li>Among all valid rosters, pick the one with the smallest gap from fair targets and the fewest broken preferences.</li>
+<li>Explain itself: “Chosen because free, 1.2 duties below target, no duty yesterday”.</li></ol></div>
+<div><h3>When there are not enough people</h3><p>It does not just fail. It counts the reasons and ranks the fixes. For a session that needs 17 of 60 people:</p>
+<div class="hb" id="short"></div>
+<p style="margin-top:12px">Short by 2. Suggested fixes, least disruptive first: arrange cover for two classes, allow a third duty for two volunteers, add trained lab staff, or merge two half-empty blocks.</p></div>
+</div>
+<h3 style="margin-top:34px">Block count is calculated too</h3>
+<p><span>With 30 students per block, 110 Computer students and 40 IT students need 4 + 2 = 6 blocks when subjects sit separately. If mixed blocks are allowed, 150 students fit in 5, which saves one supervisor per session.</span></p>
+</section>
+
+<section id="examday" class="blue">
+<h2>A supervisor falls sick at 8:10 on exam morning</h2>
+<p><span>Exam starts at 10:30 and supervisors report at 9:45. This is the moment the app has to earn its place.</span></p>
+<div class="tl" id="tl"></div>
+<p style="margin-top:26px"><span>The live screen shows every block as confirmed, arrived, late or empty. If the internet drops, the senior supervisor's phone keeps the last roster, records attendance offline and sends it when the connection returns. A printed copy is always one tap away.</span></p>
+</section>
+
+<section id="scenarios">
+<h2>16 situations and how the app handles them</h2>
+<div id="sc"></div>
+</section>
+
+<section id="people" class="pale">
+<h2>Each person sees only their part</h2>
+<p><span>These are starting roles. The admin can rename them, change what each may do, or create new ones.</span></p>
+<table class="stack"><thead><tr><th>Role</th><th>Sees and does</th><th>Cannot</th></tr></thead><tbody id="roles"></tbody></table>
+</section>
+
+<section id="app">
+<h2>The faculty app answers one question first: when is my next duty?</h2>
+<div class="two">
+<div class="phone" role="img" aria-label="Sample phone screen showing the next duty with confirm and cannot attend buttons">
+<h3>Good morning, Nisha</h3>
+<div class="next">Next duty<b>Thu 11 March, 10:30</b>Block A-101, report by 9:45<br>Senior supervisor: Meera Joshi<div class="row"><span>Confirm</span><span>Can't attend</span></div></div>
+<p><b>Sat 13 March, 2:30</b><br>Reliever, blocks 1 to 10</p>
+<p><b>Swap request</b><br>Harsh offers a Friday for your Saturday</p>
+<p><b>2 of 3 duties done</b><br>Your fair share this exam is 3.2</p>
+</div>
+<div>
+<h3>On Android</h3>
+<ul class="plain">
+<li>Duties, calendar sync, room and reporting time</li>
+<li>Confirm, decline with a reason, or offer a swap to people who are really eligible</li>
+<li>Apply for leave and upload an outside-duty order</li>
+<li>Set preferences, such as mornings only on Tuesdays</li>
+<li>Check in on exam day</li>
+<li>See own duty count, points and payment, and why each duty was given</li>
+<li>Work offline for reading duties</li>
+</ul>
+<h3 style="margin-top:26px">Who gets told, and how</h3>
+<table class="stack"><thead><tr><th>Event</th><th>Channel by default</th></tr></thead><tbody>
+<tr><td>Duty published or changed</td><td>App notification and email with duty order</td></tr>
+<tr><td>Not confirmed in 24 hours</td><td>App notification again, then WhatsApp</td></tr>
+<tr><td>Reminder, evening before and 2 hours before</td><td>App notification</td></tr>
+<tr><td>Emergency replacement</td><td>App notification and WhatsApp, with a call button for the admin</td></tr>
+<tr><td>Leave or swap decision</td><td>App notification</td></tr>
+</tbody></table>
+<p style="margin-top:12px">Events, channels, timings, wording and language (English, Gujarati, Hindi) are all editable.</p>
+</div>
+</div>
+</section>
+
+<section id="tech" class="pale">
+<h2>One rule engine feeds the board, the app and Auto-fill</h2>
+<p><span>The usual failure in systems like this is having rules in three places that slowly stop agreeing. Here, rules are stored as data and checked in one service. The board gets every person's status in advance, so dragging feels instant, and the server checks again on drop.</span></p>
+<table class="stack"><thead><tr><th>Part</th><th>Choice</th><th>Why</th></tr></thead><tbody>
+<tr><td>Admin web panel</td><td>Next.js and React</td><td>Best fit for a dense drag-and-drop board with keyboard support. Faculty can also use it in a browser.</td></tr>
+<tr><td>Android app</td><td>Flutter</td><td>As you asked. An iPhone version can follow from the same code.</td></tr>
+<tr><td>Rules and API</td><td>Python with FastAPI</td><td>Sits in the same language as the optimiser, so there is only one rule engine.</td></tr>
+<tr><td>Auto-fill</td><td>Google OR-Tools (CP-SAT)</td><td>Free, and already used for exam duties in the ExamPlanner paper.</td></tr>
+<tr><td>Database, login, files</td><td>Supabase (PostgreSQL), Mumbai region</td><td>Row-level security separates colleges and roles. Live updates come built in.</td></tr>
+<tr><td>Notifications</td><td>Firebase, email, then WhatsApp</td><td>SMS in India also needs sender and template registration, so it comes last.</td></tr>
+</tbody></table>
+<div class="two" style="margin-top:34px">
+<div><h3>Main records</h3><ul class="plain">
+<li>College, department, person, designation, role</li>
+<li>Semester, class timetable, holiday, leave, outside duty</li>
+<li>Exam, session, paper, room, block, places needed</li>
+<li>Assignment, confirmation, swap, replacement, attendance</li>
+<li>Rule, rule version, override with reason</li>
+<li>Duty points ledger, payment rate, message, change history</li></ul></div>
+<div><h3>Running cost and safeguards</h3><ul class="plain">
+<li>Supabase starts at $25 a month. Its free plan pauses after a week without use, which is risky for software used in bursts.</li>
+<li>WhatsApp: reported base rate is ₹0.115 per utility message, before tax and provider fees. Three messages for each of 170 duties is about ₹59.</li>
+<li>A small server for the API and Auto-fill is extra.</li>
+<li>Leave reasons are visible only to approvers. India's data protection rules bring in their main duties from May 2027, so consent, export and deletion are included from the start.</li>
+<li>Two admins editing together: the second gets “A-101 was just filled by Meera”, never a silent overwrite.</li></ul></div>
+</div>
+</section>
+
+<section id="build">
+<h2>Build order: the board first, the extras last</h2>
+<p><span>Each phase ends with something you can open and test. Times are my own rough working time, not counting your reviews.</span></p>
+<table class="stack"><thead><tr><th>Phase</th><th>You will be able to</th><th>My time</th></tr></thead><tbody>
+<tr><td>1. Foundation</td><td>Sign in by role, import faculty, rooms and timetable from Excel, see errors before saving</td><td>About 40 min</td></tr>
+<tr><td>2. Rules and availability</td><td>Edit the rules, test their effect, see who is free for any session and why</td><td>About 45 min</td></tr>
+<tr><td>3. Exams and board</td><td>Create an exam, get blocks calculated, drag, Auto-fill, publish, print</td><td>About 60 min</td></tr>
+<tr><td>4. Requests and exam day</td><td>Leave, swaps, confirmations, replacements, attendance, block draw</td><td>About 50 min</td></tr>
+<tr><td>5. Android app</td><td>Install the faculty app and get real notifications</td><td>About 60 min</td></tr>
+<tr><td>6. Reports and hardening</td><td>Duty orders, payment sheets, backups, security review, load test</td><td>About 50 min</td></tr>
+</tbody></table>
+<p style="margin-top:22px"><span>Then comes the part that cannot be rushed: run one real mid-sem beside your current method and compare. Every rule gets automated tests, including the 16 situations above.</span></p>
+<p><span><b>Start early:</b> a Play Store account in the college's name. Google makes new personal accounts run a 12-person test for 14 days before release, and one source says an organisation account's business number can take up to 30 days. Google also plans to extend developer verification worldwide in 2027, which adds steps for apps installed outside the store.</span></p>
+<p><span><b>Not in version 1:</b> question papers, marks, student results, and student seating plans. Seating is the natural next module, since the app will already know the blocks.</span></p>
+</section>
+
+<section id="decide" class="blue">
+<h2>What I need from you</h2>
+<ol class="q big">
+<li>Is version 1 for RNGPIT only, with other colleges later? I suggest yes, with the database ready for many colleges from day one.</li>
+<li>Should it cover both internal mid-sems and GTU exams? I suggest both, since they need different room modes.</li>
+<li>Can you get three files: the faculty list, the class timetable and one past duty chart? Real files show problems that made-up data hides.</li>
+<li>Can the exam cell answer the “confirm” items: students per block, exempt people, reporting times, swap policy and payment rates? None of them holds up the build, because each is a setting.</li>
+</ol>
+</section>
+
+<footer>
+<h3>Sources</h3>
+<ul class="plain" id="src" style="font-size:15px"></ul>
+<p style="font-size:15px;margin-top:14px"><span>Read directly: the seven exam rule documents and the ExamPlanner paper. From search summaries only: MasterSoft, Supabase, WhatsApp, SMS, data protection and Google items, so check prices and dates before you commit money.</span></p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),rows=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+
+/* ---------- board ---------- */
+const F=[['Reena Gamit','Chemistry','Chemistry','',0],['Nisha Parmar','IT','Computer Networks','',1],['Pooja Trivedi','Maths','Maths','M',1],['Sonal Mistry','Civil','Surveying','',1,'On approved leave'],['Meera Joshi','Computer','Database Systems','',2],['Harsh Vyas','Civil','Structures','',2],['Kavita Rana','Electrical','Control Systems','A',2],['Rakesh Solanki','Computer','Operating Systems','M',3],['Dhruv Patel','Electrical','Power Systems','',3],['Imran Shaikh','Physics','Physics','',3,'Outside duty: university observer'],['Amit Chauhan','Mechanical','Thermodynamics','',4],['Vivek Bhatt','Mechanical','Machine Design','',5]]
+ .map((a,i)=>({id:i,name:a[0],dept:a[1],sub:a[2],cls:a[3],pts:a[4],out:a[5]}));
+const B=[['M','A-101','Computer','Database Systems',28],['M','A-102','Computer','Database Systems',30],['M','B-201','Mechanical','Thermodynamics',26],['M','B-202','Electrical','Power Systems',30],['A','A-101','IT','Computer Networks',30],['A','A-102','Computer','Operating Systems',29],['A','B-201','Civil','Surveying',24],['A','C-301','Electrical','Control Systems',27]]
+ .map((a,i)=>({id:i,s:a[0],room:a[1],dept:a[2],sub:a[3],n:a[4]}));
+const LV=[['block','Block'],['warn','Warn'],['off','Off']];
+const R=[['own','Teacher supervises own subject',LV],['dept','Teacher supervises own department',LV],['cls','Teacher has a class then',LV],['dbl','Two blocks at the same time',LV],['max','Most duties per person per day',[['1','1'],['2','2']]]];
+const first=()=>({ses:'M',put:{0:1,2:8},rule:{own:'block',dept:'off',cls:'warn',dbl:'block',max:'1'},hist:[]});
+let S=first(),sel=null,msg='Meera Joshi teaches Database Systems. Pick her and try block A-101.';
+const start=d=>{ if(d&&d.put&&d.rule)S=d; draw(); };
+const sess={M:'morning',A:'afternoon'};
+function check(f,b,s){ // b may be null: session-level status only
+  const out=[],add=(l,t)=>{if(l!=='off')out.push([l,t])},r=S.rule;
+  if(f.out)add('block',f.out);
+  if(f.cls===s)add(r.cls,'Has a class this '+sess[s]);
+  const mine=Object.entries(S.put).filter(([k,v])=>v===f.id&&(!b||+k!==b.id)).map(([k])=>B[k]);
+  const same=mine.filter(x=>x.s===s);
+  if(same.length)add(r.dbl,'Already in '+same.map(x=>x.room).join(', ')+' this '+sess[s]);
+  if(mine.length>=+r.max)add('block',`Reached the limit of ${r.max} ${r.max==='1'?'duty':'duties'} a day`);
+  if(b&&f.sub===b.sub)add(r.own,'Teaches '+b.sub);
+  if(b&&f.dept===b.dept&&f.sub!==b.sub)add(r.dept,'Same department as these students');
+  return {lv:out.some(x=>x[0]==='block')?'block':out.length?'warn':'ok',why:out.map(x=>x[1])};
+}
+const save=()=>S.hist.push(JSON.stringify([S.put,S.rule]));
+function place(fid,bid){
+  const f=F[fid],b=B[bid],c=check(f,b,b.s);
+  if(S.put[bid]===fid){msg=`${f.name} is already in ${b.room}.`;return draw()}
+  if(c.lv==='block'){msg=`Not placed. ${f.name}: ${c.why.join('; ').toLowerCase()}.`;sel=null;return draw()}
+  save();S.put[bid]=fid;sel=null;
+  msg=c.lv==='warn'?`Placed with a warning. ${f.name}: ${c.why.join('; ').toLowerCase()}.`:`${f.name} placed in ${b.room}.`;draw();
+}
+function auto(){
+  save();let n=0;
+  for(;;){
+    const open=B.filter(b=>S.put[b.id]===undefined).map(b=>({b,c:F.filter(f=>check(f,b,b.s).lv==='ok')})).filter(x=>x.c.length).sort((x,y)=>x.c.length-y.c.length);
+    if(!open.length)break;
+    const load=f=>f.pts+Object.values(S.put).filter(v=>v===f.id).length;
+    S.put[open[0].b.id]=open[0].c.sort((x,y)=>load(x)-load(y))[0].id;n++;
+  }
+  const left=B.filter(b=>S.put[b.id]===undefined).length;sel=null;
+  if(!n)S.hist.pop();
+  msg=left?`Filled ${n}. ${left} still empty because nobody is free without breaking a rule. Raise the daily limit or relax a rule.`:n?`Filled ${n} ${n===1?'block':'blocks'}, giving each to an eligible person with the fewest duties so far.`:'Every block is already filled.';draw();
+}
+function draw(){
+  $('sM').setAttribute('aria-pressed',S.ses==='M');$('sA').setAttribute('aria-pressed',S.ses==='A');
+  const ord={ok:0,warn:1,block:2};
+  const L=F.map(f=>({f,c:check(f,null,S.ses)})).sort((a,b)=>ord[a.c.lv]-ord[b.c.lv]||a.f.pts-b.f.pts);
+  const n=k=>L.filter(x=>x.c.lv===k).length;
+  $('count').textContent=`${n('ok')} free, ${n('warn')} with a warning, ${n('block')} not available`;
+  $('pool').innerHTML=L.map(({f,c})=>`<button class="p ${c.lv}" draggable="true" data-f="${f.id}" aria-pressed="${sel===f.id}"><b>${f.name}</b><span>${f.pts} so far</span><small>${c.why.length?c.why.join('; '):'Free. Teaches '+f.sub}</small></button>`).join('');
+  $('blocks').innerHTML=B.filter(b=>b.s===S.ses).map(b=>{
+    const v=S.put[b.id],f=v===undefined?null:F[v],c=f?check(f,b,b.s):null,h=sel===null||f?'':check(F[sel],b,b.s).lv==='block'?' no':' can';
+    return `<div class="b${c&&c.lv==='block'?' bad':c&&c.lv==='warn'?' wn':''}${h}" data-b="${b.id}" tabindex="0" role="button" aria-label="Block ${b.room}, ${b.sub}${f?', '+f.name:', empty'}"><strong>${b.room}</strong><small>${b.sub}, ${b.n} students</small>${c&&c.why.length?`<em>${c.why.join('; ')}</em>`:''}${f?`<div class="who">${f.name}<button data-x="${b.id}" aria-label="Remove ${f.name}">×</button></div>`:'<div class="none">Needs 1 person</div>'}</div>`}).join('');
+  $('say').textContent=msg;$('undo').disabled=!S.hist.length;
+  $('rules').innerHTML=R.map(([k,t,o])=>`<label for="r-${k}">${t}<select id="r-${k}">${o.map(([v,x])=>`<option value="${v}"${S.rule[k]===v?' selected':''}>${x}</option>`).join('')}</select></label>`).join('');
+}
+$('pool').onclick=e=>{const p=e.target.closest('[data-f]');if(!p)return;const i=+p.dataset.f;sel=sel===i?null:i;msg=sel===null?'Pick a person, then a block.':`${F[i].name} picked. Now choose a block.`;draw();document.querySelector(`[data-f="${i}"]`).focus({preventScroll:true})};
+const hit=t=>{const x=t.closest('[data-x]');if(x){save();const f=F[S.put[x.dataset.x]];delete S.put[x.dataset.x];msg=`${f.name} removed.`;return draw()}const b=t.closest('[data-b]');if(!b)return;if(sel===null){msg='Pick a person first, then this block.';return draw()}place(sel,+b.dataset.b)};
+$('blocks').onclick=e=>hit(e.target);
+$('blocks').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.b){e.preventDefault();hit(e.target)}};
+$('pool').ondragstart=e=>{const p=e.target.closest('[data-f]');if(p)e.dataTransfer.setData('text/plain',p.dataset.f)};
+$('blocks').ondragover=e=>{if(e.target.closest('[data-b]'))e.preventDefault()};
+$('blocks').ondrop=e=>{const b=e.target.closest('[data-b]'),d=e.dataTransfer.getData('text/plain');if(!b||!/^\d+$/.test(d)||!F[+d])return;e.preventDefault();place(+d,+b.dataset.b)};
+$('sM').onclick=()=>{S.ses='M';draw()};$('sA').onclick=()=>{S.ses='A';draw()};
+$('auto').onclick=auto;
+$('undo').onclick=()=>{const h=S.hist.pop();if(h){[S.put,S.rule]=JSON.parse(h);msg='Last change undone.';draw()}};
+$('reset').onclick=()=>{S=first();sel=null;msg='Board reset.';draw()};
+$('rules').onchange=e=>{const k=e.target.id.slice(2);save();S.rule[k]=e.target.value;
+  const bad=Object.entries(S.put).filter(([b,f])=>check(F[f],B[b],B[b].s).lv==='block').length;
+  msg='Rule changed. '+(bad?`${bad} placed ${bad===1?'duty now breaks':'duties now break'} a rule, marked in red.`:'Nothing already placed breaks a rule.');draw();$('r-'+k).focus({preventScroll:true})};
+
+/* ---------- research ---------- */
+rows('rb',[
+['Savitribai Phule Pune University, 2019','1 per block of 25 to 40','Not covered in the part I read','1 reliever up to 10 blocks; squad of 3 per 10 blocks, one a woman','Not covered in the part I read'],
+['University of Rajasthan, 2025','1 per 25, at least 2 per room','Not covered in the part I read','1 in reserve above 300 candidates; squad of 2 to 5','At most 2 sessions a day'],
+['Subharti University, 2024','1 per 20, at least 2 per room','Not allowed','Flying squad of Associate Professors and above','Prior permission needed'],
+['NITTTR Chandigarh','At least 2 per hall','Not allowed; close relatives must be declared','Not covered','Swaps not permitted; tell the superintendent a day ahead'],
+['IIT Guwahati, one department','Course instructors first, then others','<b>Required</b>','Not covered','The person must find their own replacement']]);
+rows('av',[
+['Free','No class, no leave, under all limits','Assign'],
+['Free, but not ideal','Did a duty yesterday, or prefers mornings','Assign; Auto-fill avoids it if it can'],
+['Has a class','Semester 3 lecture at 11:00','Arrange a substitute, move the class, or pick someone else'],
+['On leave','Approved casual leave, 10 to 12 March','Pick someone else; leave requests still pending show as a warning'],
+['On outside duty','Called by GTU as an observer','Pick someone else; the uploaded order is attached'],
+['Not for this block','Teaches the subject being examined','Place in a different block in the same session'],
+['Limit reached','Already has 2 duties that day','Override with a reason, if the rule allows'],
+['Exempt','Maternity, medical or role exemption with dates','Pick someone else; the private reason stays hidden']]);
+
+/* ---------- rules ---------- */
+const C=[
+['Clashes',[
+['One person, one place at a time','Always','Block'],['Class at the same time','Needs a substitute','Approval'],['Approved leave','Any overlap','Block'],['Leave requested, not decided','Any overlap','Warn'],['Outside duty','With uploaded order','Block'],['Own subject','Not allowed','Block'],['Own department students','Allowed','Off'],['Relative sitting the exam','Declared by faculty','Block'],['Weekly off and part-time hours','From profile','Block'],['Vacation period','Duty possible','Warn']]],
+['Limits on each person',[
+['Most duties in a day','2','Block'],['Most duties in a week','6, confirm','Warn'],['Most duties in an exam','Fair target + 1','Warn'],['Fewest duties in an exam','1','Prefer'],['Rest between two duties','45 minutes','Warn'],['Duty days in a row','3','Prefer'],['Both sessions on one day','Avoid','Prefer']]],
+['How many people are needed',[
+['Students per block','30, confirm','Setting'],['Supervisors per block','1, or 2 above 40 students','Block'],['Relievers','1 for every 10 blocks','Warn'],['Standby people','1 per session','Warn'],['Senior supervisors','1, or 2 above 800 students a day','Block'],['Internal squad','3 per 10 blocks, at least one woman','Warn'],['Support staff','1 peon for every 4 blocks','Warn'],['Mixed subjects in one block','Allowed','Setting']]],
+['Who may do which role',[
+['Who can supervise a block','Teaching staff; add lab staff or librarian if needed','Block'],['Always exempt','Principal and exam coordinator, confirm','Block'],['Personal exemption','With start and end dates','Block'],['Squad seniority','Associate Professor and above','Prefer'],['New staff','Paired with experience for first 2 duties','Prefer'],['Women in pairs and squads','At least one','Prefer']]],
+['Fairness',[
+['Points for each kind of duty','Block 1, reliever 1, unused standby 0.5','Setting'],['Share by designation','Professor 50%, Associate 75%, Assistant 100%, confirm','Prefer'],['Carry balance to next exam','On, for one academic year','Prefer'],['Department share per session','At most 40% of its staff','Warn'],['Personal time preferences','Weight 3 of 10','Prefer']]],
+['Process and timing',[
+['Room announcement','Named in advance, or drawn on exam day','Setting'],['Roster sign-off before publishing','Exam controller','Approval'],['Faculty must confirm','Within 24 hours','Warn'],['Reminders','6 pm the day before and 2 hours before','Setting'],['Reporting time','Supervisor 45 min, senior 60 min before','Setting'],['Swaps','Both must qualify, coordinator approves','Approval'],['Last time to decline','48 hours before','Approval'],['Late and no-show','Late after 5 min, no-show after 15','Warn'],['Check-in method','Senior marks, or QR code in control room','Setting'],['Leave approval path','Head of department, then exam cell','Setting'],['Payment per role','Blank until you enter rates','Setting']]]];
+const cat=()=>{const q=$('find').value.trim().toLowerCase();let n=0;
+ $('cat').innerHTML=C.map(([g,l])=>{const m=l.filter(r=>!q||(g+' '+r.join(' ')).toLowerCase().includes(q));n+=m.length;return m.length?`<div class="grp"><h3>${g}</h3><table class="stack"><thead><tr><th style="width:36%">Rule</th><th>Starting value</th><th style="width:7.5em">Strength</th></tr></thead><tbody>${m.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="lv ${r[2]}">${r[2]}</span></td></tr>`).join('')}</tbody></table></div>`:''}).join('')||'<p>No built-in rule matches. That is a case for a rule you write yourself, below.</p>';
+ $('found').textContent=q?`${n} found`:''};
+$('find').oninput=cat;cat();
+
+/* ---------- fairness ---------- */
+const bar=(id,a,mx)=>$(id).innerHTML=a.map(([t,v,s,r])=>`<span>${t}</span><span><i class="${r?'r':''}" style="width:${v/mx*100}%"></i></span><b>${s}</b>`).join('');
+bar('fair',[['6 Professors',1.59,'1.6 duties'],['14 Associate Professors',2.38,'2.4 duties'],['40 Assistant Professors',3.18,'3.2 duties']],3.4);
+bar('short',[['Has a class',22,'22'],['Limit reached',14,'14'],['On leave',9,'9'],['Available',15,'15',1]],24);
+
+/* ---------- exam day ---------- */
+$('tl').innerHTML=[['8:10','Nisha taps “Can\'t attend” and picks “Unwell”. No phone calls needed.'],['8:10','The exam cell gets an alert. Block A-101 turns red on the live screen.'],['8:11','The app offers the standby person first. If there is none, it ranks everyone who is free, lowest duty count first.'],['8:11','The admin taps “Assign Harsh”, or lets the app do it alone if that setting is on.'],['8:12','Harsh gets a loud notification with the room, the time and an Accept button.'],['8:22','No reply after 10 minutes? The app asks the next person and tells the admin to call.'],['9:45','Harsh checks in. The block turns green, the duty order is reissued, and Nisha\'s point moves to Harsh.']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
+
+/* ---------- scenarios ---------- */
+$('sc').innerHTML=[
+['A normal mid-sem','Four days, two sessions a day, semesters 3 and 5.',['Admin copies the last mid-sem and changes the dates.','Student counts give the blocks needed per session.','Auto-fill makes a draft in the background; the admin drags three people and publishes.'],'Students per block, daily limit, fairness'],
+['The teacher has a lecture','Rakesh has a semester 3 class at 11:00 on the exam morning.',['His card shows the class, not just “busy”.','Dropping him opens a list of teachers free to cover the lecture.','When the substitute accepts, the duty becomes firm.'],'Class at the same time'],
+['Own subject','Meera teaches Database Systems and the paper is Database Systems.',['She is refused for those blocks but stays available for others in the same session.','A college that wants the subject teacher present changes one rule from Block to Prefer.'],'Own subject'],
+['GTU exam with a random draw','Rooms must not be known in advance.',['Faculty are told the session and role only.','On exam morning the observer or centre in-charge taps “Draw blocks”.','The draw still respects relatives and own-subject rules, and is saved with the time and the person who ran it.'],'Room announcement'],
+['GTU calls someone away','A faculty member is appointed observer at another centre on a day they already have a duty.',['They upload the order from the phone.','On approval they become unavailable and their duty is flagged.','The admin gets ranked replacements before the two-day notice period runs out.'],'Outside duty'],
+['Two people want to swap','Nisha has Saturday, Harsh has Friday.',['The app checks both people against both duties.','Harsh accepts, the coordinator approves, and both duty orders update.','If the college bans swaps, the button is not shown.'],'Swaps'],
+['Not enough people','17 needed, 15 available.',['The admin sees why the other 45 are out.','Each suggested fix shows how many places it would gain.','A temporary rule change can end by itself after the exam.'],'Any limit, with end dates'],
+['The admin insists','A Professor must be on duty despite an exemption.',['Approval rules ask for a reason; the permitted role can override.','Block rules need the rule itself changed first.','Either way it is recorded and the person sees the reason.'],'Strength and permissions'],
+['Exam postponed','Heavy rain moves Thursday\'s papers to Monday.',['Admin moves the session. Everyone is rechecked for Monday.','People who are still free keep their duty and are asked to confirm again.','Only those with a clash are replaced, and only affected people are notified.'],'All clash rules'],
+['Someone does not turn up','It is 9:50 and a 9:45 supervisor has not checked in.',['They are marked late and get a notification.','At 10:00 they are a no-show and the standby is offered the block.','The record goes to the report. Any consequence is decided by people, not the app.'],'Late and no-show'],
+['Only one teacher per large block','The controller wants 2 supervisors above 35 students, not 40.',['Admin edits the number and presses Test.','The app lists the sessions affected and the extra people needed.','They apply it to future exams only. The published roster does not move.'],'Supervisors per block'],
+['A student needs extra time','One student has a separate room, a scribe and an extra hour.',['The admin adds a special block with a longer end time.','That supervisor\'s duty is longer, so a clash with the afternoon session shows up.','The longer duty can earn more points.'],'Points, rest between duties'],
+['Faculty joins or leaves midway','A new lecturer joins on day three of a six-day exam.',['Their fair target covers only the days left.','They are paired with someone experienced.','A person who leaves is deactivated, not deleted, so old reports stay correct.'],'Share, new staff'],
+['Two admins at once','Both drop someone into A-101.',['The first one wins.','The second sees who filled it and can replace them knowingly.'],'One person, one place'],
+['A complaint about fairness','“I always get Saturdays.”',['Open the person\'s page: duties, weekend share and points against others of the same designation.','Each duty shows why it was given.','If the complaint is right, raise the points for Saturdays.'],'Points for each kind of duty'],
+['A second college joins','It uses different names and opposite rules.',['Choose a starter rule set, such as university centre or autonomous college.','Rename roles: “block” can become “hall”, “junior supervisor” can become “invigilator”.','Its data, rules and branding stay separate.'],'Everything']
+].map(([t,s,l,r])=>`<article class="sc"><div><h3>${t}</h3><p>${s}</p></div><div><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol><small>Controlled by: ${r}</small></div></article>`).join('');
+
+rows('roles',[
+['Exam controller','Everything for the college: rules, exams, publishing, overrides, reports','Turn off the change history'],
+['Department coordinator','Own faculty\'s availability, substitutes, swap approvals','Change college-wide rules'],
+['Head of department','Leave decisions, department load, objections before publishing','See other departments\' private reasons'],
+['Principal','Read-only dashboard, optional final sign-off','Be assigned, unless you allow it'],
+['Senior supervisor','Exam-day screen for assigned blocks, attendance, incident notes','Edit future rosters'],
+['Faculty','Own duties, leave, preferences, swaps, points','See why a colleague is on leave'],
+['Observer','A one-day link to draw blocks and view the block list','See anything after that day'],
+['Accounts','Verified duties and payment sheet','Change duties']]);
+
+$('src').innerHTML=[['Subharti University Examination Manual 2024-25','https://mail.subharti.org/documents/examination/Examination%20manual%202024-25.pdf'],['University of Rajasthan, Form 24(E), 2025','https://www.uniraj.ac.in/aboutus/downloadform/24E--Exam.pdf'],['NITTTR Chandigarh, guidelines for invigilators','https://nitttrchd.ac.in/studentcorner/roles_invigilator.php'],['Savitribai Phule Pune University, exam staffing and rates, 2019-20','https://exam.unipune.ac.in/Docs/download_circular/New%20Revised%20Rates%20of%20Remuneration%20for%20Exam%20Work.%20W.E.F.%20AY%202019-20_19.092019.pdf'],['IIT Guwahati, department invigilation guidelines, 2023','https://www.iitg.ac.in/biotech/documents/f95afcd8208f271fbfbd038f710da9e1ee33ad49.pdf'],['GTU Zone 5 observer order, 2019 (inside an SRICT file)','https://www.srict.in/UploadedFiles/NAAC-Documents/1.1.3.pdf'],['V.V.P. Engineering College staff rule book 2025-26','https://vvpedulink.ac.in/wp-content/uploads/2025/06/staff-rule-book_2025-26.pdf'],['ExamPlanner, IJERT, November 2026','https://www.ijert.org/examplanner-examination-seating-and-faculty-duty-management-system-ijertv15is110190'],['MasterSoft college examination module','https://www.iitms.co.in/college-erp/college-examination/'],['Supabase pricing','https://supabase.com/pricing'],['Supabase regions','https://supabase.com/docs/guides/platform/regions'],['WhatsApp rates in India','https://www.freepressjournal.in/tech/how-much-does-india-have-to-pay-for-whatsapp-messages-from-october-1'],['SMS sender registration, TRAI','https://trai.gov.in/advice-to-senders'],['Data protection rules, PIB','https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf'],['Google Play testing requirement','https://support.google.com/googleplay/android-developer/answer/14151465'],['Android developer verification','https://support.google.com/android-developer-console/answer/16561738']].map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
