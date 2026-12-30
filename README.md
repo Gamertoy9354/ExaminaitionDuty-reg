@@ -21,7 +21,7 @@ The people in the pictures are invented.
 
 ### 1. Put the web app on Vercel
 1. Open [vercel.com/new](https://vercel.com/new) and import this repository.
-2. Leave every setting as it is and press Deploy. `vercel.json` already has the right commands.
+2. Press Deploy. The right commands are already in the repository, whether Vercel picks the main folder or `web` as Root Directory.
 
 The free Vercel plan is meant for personal, non-commercial use. Check that this suits the college.
 
